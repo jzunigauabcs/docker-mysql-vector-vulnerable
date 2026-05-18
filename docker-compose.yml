@@ -1,0 +1,36 @@
+services:
+  mysql_vulnerable_db:
+    image: mysql:5.7
+    container_name: mysql_vulnerable_lab
+    environment:
+      MYSQL_ROOT_PASSWORD: "admin"
+    ports:
+      - "3306:3306"
+    networks:
+      mysql_vulnerable_net:
+        ipv4_address: 172.19.0.5
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    command: ["mysqld", "--secure-file-priv=", "--skip-ssl"]
+  web_vulnerable_lab:
+    image: php:7.4-apache
+    container_name: web_vulnerable_lab
+    ports:
+      - "8083:80"
+    networks:
+      mysql_vulnerable_net:
+        ipv4_address: 172.19.0.6
+    volumes:
+      - ./index.php:/var/www/html/index.php
+    entrypoint: >
+      bash -c "
+      docker-php-ext-install mysqli &&
+      exec apache2-foreground
+      "
+
+networks:
+  mysql_vulnerable_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.19.0.0/16
