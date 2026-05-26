@@ -5,7 +5,7 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: "admin"
     ports:
-      - "3306:3306"
+      - "3307:3306"
     networks:
       mysql_vulnerable_net:
         ipv4_address: 172.19.0.5
@@ -27,6 +27,14 @@ services:
       docker-php-ext-install mysqli &&
       exec apache2-foreground
       "
+  nmap_auditor:
+    image: alpine:latest
+    container_name: nmap_auditor
+    networks:
+      mysql_vulnerable_net:
+        ipv4_address: 172.19.0.7
+    profiles: ["tools"]
+    entrypoint: ["sh", "-c", "apk add --no-cache nmap nmap-scripts && sh"]
 
 networks:
   mysql_vulnerable_net:
